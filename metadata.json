@@ -1,0 +1,7 @@
+{
+  "name": "GIRMAICO",
+  "description": "Ethiopian AI Weather Intelligence and Climate-Smart Agriculture Platform",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
