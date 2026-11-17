@@ -68,21 +68,30 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'dashboard', label: t.dashboard },
     { id: 'aiAssistant', label: t.aiAssistant },
     { id: 'crops', label: t.crops },
+    { id: 'plantHealth', label: t.plantHealth || 'Plant Health' },
     { id: 'calendar', label: t.calendar },
     { id: 'earlyWarning', label: t.earlyWarning },
     { id: 'weatherMap', label: t.weatherMap },
     { id: 'climateDash', label: t.climateDash },
     { id: 'knowledge', label: t.knowledge },
+    { id: 'community', label: t.community || 'Community' },
     { id: 'adminCenter', label: t.adminCenter }
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-emerald-900/40 text-slate-100 shadow-xl">
+    <header role="banner" className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-emerald-900/40 text-slate-100 shadow-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-18">
           
           {/* Brand Logo & Name */}
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => onTabChange('dashboard')}>
+          <div 
+            role="button" 
+            tabIndex={0} 
+            aria-label="GIRMAICO Home Dashboard"
+            className="flex items-center gap-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-xl p-1" 
+            onClick={() => onTabChange('dashboard')}
+            onKeyDown={(e) => e.key === 'Enter' && onTabChange('dashboard')}
+          >
             <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-amber-500 flex items-center justify-center shadow-lg shadow-emerald-900/40 border border-emerald-400/30">
               <CloudSun className="w-6 h-6 text-white animate-pulse" />
             </div>
@@ -108,6 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-2 bg-slate-800/80 border border-slate-700/60 rounded-lg px-3 py-1.5 shadow-inner">
               <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
               <select
+                aria-label="Select Region / Woreda"
                 value={selectedRegion}
                 onChange={(e) => onRegionChange(e.target.value)}
                 className="bg-transparent text-xs text-slate-200 font-medium focus:outline-none cursor-pointer"
@@ -124,6 +134,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-2 bg-slate-800/80 border border-slate-700/60 rounded-lg px-3 py-1.5 shadow-inner">
               <Globe className="w-4 h-4 text-amber-400 shrink-0" />
               <select
+                aria-label="Select Application Language"
                 value={currentLang}
                 onChange={(e) => onLanguageChange(e.target.value as LanguageCode)}
                 className="bg-transparent text-xs text-slate-200 font-medium focus:outline-none cursor-pointer"
@@ -136,21 +147,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               </select>
             </div>
 
-            {/* Online / Offline Indicator with Last Sync Tooltip */}
+            {/* Online / Offline Indicator with Persistent Status Dot */}
             <div 
-              className="group relative flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-[11px] cursor-help shadow-inner"
-              title={cacheTimestamp ? `Last Synchronized: ${new Date(cacheTimestamp).toLocaleTimeString()}` : 'Connected to EMI & Open-Meteo'}
+              role="status"
+              aria-live="polite"
+              className="group relative flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700/60 text-[11px] cursor-help shadow-inner"
+              title={isOnline ? 'Online & Synchronized with EMI' : 'Offline Mode (Using Local Cache)'}
             >
+              <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse shadow-lg shadow-emerald-500/50' : 'bg-amber-500 shadow-lg shadow-amber-500/50'}`} />
               {isOnline ? (
-                <>
-                  <Wifi className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                  <span className="text-emerald-300 font-medium">Online (Synced)</span>
-                </>
+                <span className="text-emerald-300 font-bold">Online (Synced)</span>
               ) : (
-                <>
-                  <WifiOff className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="text-amber-300 font-medium">Offline Cache</span>
-                </>
+                <span className="text-amber-300 font-bold">Offline Cache</span>
               )}
               {cacheTimestamp && (
                 <div className="absolute top-full right-0 mt-2 hidden group-hover:block w-52 p-2.5 rounded-2xl bg-slate-900 border border-emerald-800 text-[11px] text-slate-300 shadow-2xl z-50 space-y-0.5">
@@ -164,8 +172,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Google Sign In / Sign Up Button */}
             <button
+              aria-label="Google Sign In or Sign Up"
               onClick={onOpenAuth}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg transition"
+              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg transition focus:outline-none focus:ring-2 focus:ring-emerald-500"
               title="Google Sign In / Sign Up"
             >
               <span>🔑 Sign In / Sign Up</span>
@@ -173,8 +182,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Profile Button */}
             <button
+              aria-label="Farmer Profile and Settings"
               onClick={onOpenProfile}
-              className="p-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 transition shadow-md"
+              className="p-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 transition shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
               title="Farmer Profile & Settings"
             >
               <User className="w-5 h-5" />

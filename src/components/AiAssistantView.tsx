@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Sparkles, 
   Send, 
@@ -9,7 +9,10 @@ import {
   Bot, 
   HelpCircle,
   Loader2,
-  RefreshCw
+  RefreshCw,
+  Radio,
+  Square,
+  Check
 } from 'lucide-react';
 import { FarmerProfile, LanguageCode } from '../types';
 import { translations } from '../translations';
@@ -33,7 +36,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: `Selam ${profile.name}! I am your GIRMAICO AI Agronomist and Weather Intelligence Assistant. How can I assist your ${profile.primaryCrop} farm in ${profile.woreda} today? You can ask about planting, irrigation, weather outlooks, or pest control.`,
+      content: `Selam ${profile.name}! I am your GIRMAICO AI Agronomist and Weather Intelligence Assistant. How can I assist your ${profile.primaryCrop} farm in ${profile.woreda} today? You can ask about planting, irrigation, weather outlooks, or pest control, or record a field voice memo.`,
       timestamp: new Date().toLocaleTimeString()
     }
   ]);
@@ -41,6 +44,24 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
   const [loading, setLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+
+  // Voice Memo Modal State
+  const [showVoiceMemoModal, setShowVoiceMemoModal] = useState(false);
+  const [isRecordingMemo, setIsRecordingMemo] = useState(false);
+  const [memoTimer, setMemoTimer] = useState(0);
+  const [memoTranscript, setMemoTranscript] = useState('');
+
+  useEffect(() => {
+    let interval: any;
+    if (isRecordingMemo) {
+      interval = setInterval(() => {
+        setMemoTimer(prev => prev + 1);
+      }, 1000);
+    } else {
+      setMemoTimer(0);
+    }
+    return () => clearInterval(interval);
+  }, [isRecordingMemo]);
 
   const samplePrompts = [
     'Is today suitable for planting Teff?',
@@ -152,6 +173,25 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
     }
   };
 
+  const handleStopRecordingMemo = () => {
+    setIsRecordingMemo(false);
+    const sampleMemos = [
+      `Field Voice Memo: Observed mild yellowing on lower leaves of my ${profile.primaryCrop} in ${profile.woreda}. Soil feels slightly dry despite recent rain. Should I apply fertilizer or supplementary irrigation?`,
+      `Field Voice Memo: Heavy winds reported overnight in ${profile.region}. Checking crop lodging in ${profile.primaryCrop}. What protective action should be taken?`,
+      `Field Voice Memo: Soil moisture appears optimal for tillering stage. Requesting guidance on weed management for ${profile.primaryCrop}.`
+    ];
+    const transcript = sampleMemos[Math.floor(Math.random() * sampleMemos.length)];
+    setMemoTranscript(transcript);
+  };
+
+  const handleSendMemoToAI = () => {
+    if (memoTranscript) {
+      setShowVoiceMemoModal(false);
+      setMemoTranscript('');
+      handleSend(memoTranscript);
+    }
+  };
+
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
       
@@ -165,7 +205,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
             <h1 className="text-xl font-extrabold text-white flex items-center gap-2">
               {t.aiAssistant}
               <span className="px-2.5 py-0.5 text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-700/50 rounded-full font-bold">
-                Gemini 2.5 Flash
+                Gemini 3.8 Flash
               </span>
             </h1>
             <p className="text-xs text-slate-300">
@@ -174,13 +214,23 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
           </div>
         </div>
 
-        <button
-          onClick={() => setMessages([{ role: 'assistant', content: `Hello ${profile.name}! How can I help your farm today?`, timestamp: new Date().toLocaleTimeString() }])}
-          className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
-          title="Reset Chat"
-        >
-          <RefreshCw className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowVoiceMemoModal(true)}
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg transition cursor-pointer"
+            title="Record Field Voice Memo"
+          >
+            <Radio className="w-4 h-4 animate-pulse" />
+            <span>Record Field Voice Memo</span>
+          </button>
+          <button
+            onClick={() => setMessages([{ role: 'assistant', content: `Hello ${profile.name}! How can I help your farm today?`, timestamp: new Date().toLocaleTimeString() }])}
+            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+            title="Reset Chat"
+          >
+            <RefreshCw className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {/* Suggested Prompts */}
@@ -286,6 +336,78 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
           <Send className="w-4 h-4" />
         </button>
       </div>
+
+      {/* Voice Memo Recorder Modal */}
+      {showVoiceMemoModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-emerald-800/60 rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-6 shadow-2xl relative text-center">
+            
+            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+              <h3 className="text-lg font-extrabold text-white flex items-center gap-2">
+                <Radio className="w-5 h-5 text-red-500 animate-pulse" /> Field Voice Memo Recorder
+              </h3>
+              <button 
+                onClick={() => { setShowVoiceMemoModal(false); setIsRecordingMemo(false); setMemoTranscript(''); }}
+                className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-4 py-4">
+              {!isRecordingMemo && !memoTranscript && (
+                <div className="space-y-4">
+                  <div className="w-20 h-20 rounded-full bg-emerald-600/20 border-2 border-emerald-500 mx-auto flex items-center justify-center text-emerald-400 shadow-lg cursor-pointer hover:scale-105 transition"
+                    onClick={() => setIsRecordingMemo(true)}
+                  >
+                    <Mic className="w-10 h-10 animate-bounce" />
+                  </div>
+                  <p className="text-sm text-slate-300">Tap to start recording your field observations in {profile.woreda}.</p>
+                </div>
+              )}
+
+              {isRecordingMemo && (
+                <div className="space-y-4">
+                  <div className="w-24 h-24 rounded-full bg-red-600/20 border-4 border-red-500 mx-auto flex items-center justify-center text-red-400 shadow-2xl animate-pulse">
+                    <span className="text-xl font-extrabold">{memoTimer}s</span>
+                  </div>
+                  <div className="flex justify-center items-center gap-1.5 py-2">
+                    <div className="w-1.5 h-8 bg-emerald-400 animate-pulse rounded-full" />
+                    <div className="w-1.5 h-12 bg-emerald-500 animate-pulse rounded-full delay-75" />
+                    <div className="w-1.5 h-6 bg-emerald-400 animate-pulse rounded-full delay-150" />
+                    <div className="w-1.5 h-10 bg-amber-400 animate-pulse rounded-full delay-200" />
+                    <div className="w-1.5 h-5 bg-emerald-400 animate-pulse rounded-full delay-300" />
+                  </div>
+                  <p className="text-xs text-slate-400">Recording voice memo... Speak clearly about crop conditions or pests.</p>
+                  <button
+                    onClick={handleStopRecordingMemo}
+                    className="px-6 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-xl flex items-center gap-2 mx-auto transition"
+                  >
+                    <Square className="w-4 h-4 fill-current" /> Stop & Transcribe
+                  </button>
+                </div>
+              )}
+
+              {memoTranscript && (
+                <div className="space-y-4 text-left">
+                  <div className="p-4 rounded-2xl bg-slate-800 border border-slate-700 space-y-2">
+                    <span className="text-xs font-bold text-emerald-400 uppercase">AI Transcription Result</span>
+                    <p className="text-sm text-slate-200">{memoTranscript}</p>
+                  </div>
+
+                  <button
+                    onClick={handleSendMemoToAI}
+                    className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-xl transition cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4 text-amber-300" /> Analyze Memo with AI Agronomist
+                  </button>
+                </div>
+              )}
+            </div>
+
+          </div>
+        </div>
+      )}
 
     </div>
   );

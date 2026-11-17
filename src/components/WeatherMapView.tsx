@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { MapPin, CloudRain, Thermometer, Wind, Layers, RefreshCw } from 'lucide-react';
+import { MapPin, CloudRain, Thermometer, Wind, Layers, Download, Check } from 'lucide-react';
 import { LanguageCode } from '../types';
 import { translations } from '../translations';
+import { offlineStorage } from '../utils/offlineCache';
 
 interface WeatherMapViewProps {
   selectedRegion: string;
@@ -11,6 +12,7 @@ interface WeatherMapViewProps {
 export const WeatherMapView: React.FC<WeatherMapViewProps> = ({ selectedRegion, currentLang }) => {
   const t = translations[currentLang] || translations.en;
   const [layer, setLayer] = useState<'rainfall' | 'temperature' | 'wind'>('rainfall');
+  const [downloaded, setDownloaded] = useState(false);
 
   const regionsData: Record<string, { name: string; temp: string; rain: string; wind: string; status: string; coords: { x: string; y: string } }> = {
     addis_ababa: { name: 'Addis Ababa (አዲስ አበባ)', temp: '22°C', rain: '1.2 mm', wind: '10 km/h', status: 'Normal', coords: { x: '45%', y: '50%' } },
@@ -24,6 +26,16 @@ export const WeatherMapView: React.FC<WeatherMapViewProps> = ({ selectedRegion, 
   };
 
   const currentLoc = regionsData[selectedRegion] || regionsData.addis_ababa;
+
+  const handleDownloadOfflineMap = () => {
+    offlineStorage.save(`offline_map_pack_${selectedRegion}`, {
+      region: selectedRegion,
+      data: currentLoc,
+      timestamp: new Date().toISOString()
+    });
+    setDownloaded(true);
+    setTimeout(() => setDownloaded(false), 3000);
+  };
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-12">
@@ -40,7 +52,22 @@ export const WeatherMapView: React.FC<WeatherMapViewProps> = ({ selectedRegion, 
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-slate-800 p-1.5 rounded-xl border border-slate-700">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleDownloadOfflineMap}
+            className={`px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center gap-2 shadow-lg transition ${
+              downloaded ? 'bg-emerald-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+            }`}
+          >
+            {downloaded ? <Check className="w-4 h-4" /> : <Download className="w-4 h-4 text-emerald-400" />}
+            <span>{downloaded ? 'Map Pack Downloaded!' : 'Download Offline Map'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Layer selector */}
+      <div className="flex justify-end">
+        <div className="flex items-center gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
           <button
             onClick={() => setLayer('rainfall')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
@@ -71,10 +98,8 @@ export const WeatherMapView: React.FC<WeatherMapViewProps> = ({ selectedRegion, 
       {/* Interactive Map Canvas Simulation */}
       <div className="relative bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl overflow-hidden min-h-[500px] flex items-center justify-center">
         
-        {/* Background grid pattern simulating map */}
         <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
 
-        {/* Ethiopia Map Stylized Container */}
         <div className="relative w-full max-w-3xl h-[420px] bg-slate-950/80 border border-emerald-900/50 rounded-2xl p-6 flex flex-col justify-between shadow-inner">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest flex items-center gap-1.5">
@@ -85,7 +110,6 @@ export const WeatherMapView: React.FC<WeatherMapViewProps> = ({ selectedRegion, 
             </span>
           </div>
 
-          {/* Regional Markers */}
           <div className="relative flex-1">
             {Object.entries(regionsData).map(([key, reg]) => {
               const isSelected = key === selectedRegion;
@@ -110,7 +134,7 @@ export const WeatherMapView: React.FC<WeatherMapViewProps> = ({ selectedRegion, 
           </div>
 
           <div className="flex items-center justify-between pt-3 border-t border-slate-800 text-xs text-slate-400">
-            <span>🔴 Live GIS telemetry nodes</span>
+            <span>🔴 Live GIS telemetry nodes (Offline Cached Ready)</span>
             <span>Secured via GIRMAICO Geospatial Engine</span>
           </div>
         </div>

@@ -8,6 +8,8 @@ import { EarlyWarningView } from './components/EarlyWarningView';
 import { WeatherMapView } from './components/WeatherMapView';
 import { ClimateDashboardView } from './components/ClimateDashboardView';
 import { KnowledgeView } from './components/KnowledgeView';
+import { PlantHealthView } from './components/PlantHealthView';
+import { CommunityForumView } from './components/CommunityForumView';
 import { AdminView } from './components/AdminView';
 import { ProfileModal } from './components/ProfileModal';
 import { AuthModal } from './components/AuthModal';
@@ -192,6 +194,14 @@ export default function App() {
           <KnowledgeView currentLang={currentLang} />
         )}
 
+        {activeTab === 'plantHealth' && (
+          <PlantHealthView profile={profile} currentLang={currentLang} />
+        )}
+
+        {activeTab === 'community' && (
+          <CommunityForumView profile={profile} currentLang={currentLang} />
+        )}
+
         {activeTab === 'adminCenter' && (
           <AdminView currentLang={currentLang} userRole={userRole} />
         )}
@@ -218,6 +228,24 @@ export default function App() {
           onClose={() => setShowAuthModal(false)}
         />
       )}
+
+      {/* Creator & Contact Footer */}
+      <footer className="mt-16 bg-slate-900 border-t border-emerald-900/50 py-8 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-400 space-y-2">
+        <div className="max-w-4xl mx-auto space-y-1">
+          <p className="font-bold text-emerald-400 text-sm">
+            GIRMAICO — Ethiopian AI Weather Intelligence & Climate-Smart Agriculture Platform
+          </p>
+          <p className="text-slate-300">
+            Created by <strong className="text-white">Mr. Girma Haile Bunaro</strong>, Founder & Visionary, <strong>Girmaic AI Technology Trading One Member PLC</strong>, Dire Dawa, Ethiopia.
+          </p>
+          <p className="text-slate-400">
+            📧 Email: <a href="mailto:girmaiclogic2018@gmail.com" className="text-emerald-400 hover:underline">girmaiclogic2018@gmail.com</a> | 📱 Phone / Telegram & WhatsApp: <strong className="text-white">+251982322266</strong>
+          </p>
+          <p className="text-[10px] text-slate-500 pt-2">
+            © 2026 Girmaic AI Technology Trading One Member PLC. All rights reserved. Prepared for COP32 Climate Action & African Agricultural Innovation.
+          </p>
+        </div>
+      </footer>
 
     </div>
   );

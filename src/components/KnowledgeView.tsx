@@ -1,5 +1,5 @@
-import React from 'react';
-import { BookOpen, Droplets, ShieldCheck, Sprout, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookOpen, Droplets, ShieldCheck, Sprout, ArrowRight, Calculator } from 'lucide-react';
 import { LanguageCode } from '../types';
 import { translations } from '../translations';
 
@@ -9,6 +9,18 @@ interface KnowledgeViewProps {
 
 export const KnowledgeView: React.FC<KnowledgeViewProps> = ({ currentLang }) => {
   const t = translations[currentLang] || translations.en;
+
+  const [calcCrop, setCalcCrop] = useState('Maize');
+  const [calcSoil, setCalcSoil] = useState('Clay Loam');
+  const [calcTemp, setCalcTemp] = useState('26');
+
+  const getWaterNeeds = () => {
+    const temp = parseFloat(calcTemp) || 25;
+    let base = calcCrop === 'Maize' ? 45 : calcCrop === 'Teff' ? 35 : calcCrop === 'Coffee' ? 60 : 40;
+    if (calcSoil === 'Sandy') base *= 1.3;
+    if (temp > 28) base *= 1.2;
+    return Math.round(base);
+  };
 
   const guides = [
     {
@@ -48,6 +60,68 @@ export const KnowledgeView: React.FC<KnowledgeViewProps> = ({ currentLang }) => 
         <p className="text-sm text-slate-300 mt-1">
           Practical climate-smart agriculture guides, water conservation techniques, and agronomic manuals.
         </p>
+      </div>
+
+      {/* Smart Irrigation Calculator Widget */}
+      <div className="bg-slate-900 border border-emerald-800/60 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <h3 className="text-base font-bold text-white flex items-center gap-2">
+            <Calculator className="w-5 h-5 text-amber-400" />
+            Smart Irrigation & Water Requirement Calculator
+          </h3>
+          <span className="text-xs px-3 py-1 bg-emerald-950 text-emerald-300 rounded-full border border-emerald-700">
+            Interactive Tool
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="text-xs font-semibold text-slate-400">Crop Type</label>
+            <select
+              value={calcCrop}
+              onChange={(e) => setCalcCrop(e.target.value)}
+              className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm text-white mt-1"
+            >
+              <option value="Maize">Maize (በቆሎ)</option>
+              <option value="Teff">Teff (ጤፍ)</option>
+              <option value="Coffee">Coffee (ቡና)</option>
+              <option value="Wheat">Wheat (ስንዴ)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-400">Soil Type</label>
+            <select
+              value={calcSoil}
+              onChange={(e) => setCalcSoil(e.target.value)}
+              className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm text-white mt-1"
+            >
+              <option value="Clay Loam">Clay Loam (Vertisol)</option>
+              <option value="Sandy">Sandy Soil</option>
+              <option value="Loam">Fertile Loam</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-400">Avg Temperature (°C)</label>
+            <input
+              type="number"
+              value={calcTemp}
+              onChange={(e) => setCalcTemp(e.target.value)}
+              className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm text-white mt-1"
+            />
+          </div>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-emerald-950/50 border border-emerald-700/60 flex items-center justify-between">
+          <div>
+            <span className="text-xs text-slate-400">Recommended Weekly Irrigation Depth:</span>
+            <h4 className="text-2xl font-extrabold text-emerald-300 mt-0.5">{getWaterNeeds()} mm / week</h4>
+          </div>
+          <span className="text-xs text-slate-300 max-w-xs text-right">
+            💧 Optimized for water conservation in Ethiopian climate conditions.
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
