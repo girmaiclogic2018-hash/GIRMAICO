@@ -261,7 +261,7 @@ Context: ${context || 'General farming query'}.
 Provide clear, highly practical, scientifically grounded, and respectful advice. Always consider local weather conditions, water conservation, sustainable farming, and safety in case of severe weather.
 If responding in Amharic (አማርኛ), use natural, clear Amharic agricultural terminology.`;
 
-    const modelName = 'gemini-3.8-flash';
+    const modelName = 'gemini-2.5-flash';
     const response = await ai.models.generateContent({
       model: modelName,
       contents: [

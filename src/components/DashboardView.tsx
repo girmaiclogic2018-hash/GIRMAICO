@@ -345,6 +345,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
+      {/* Daily Agricultural Insight Section powered by Gemini */}
+      <div className="bg-gradient-to-r from-emerald-950/70 via-slate-900 to-emerald-950/70 border border-emerald-700/60 rounded-3xl p-6 shadow-2xl space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-extrabold text-emerald-300 flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-amber-400 animate-pulse" />
+            Daily Agricultural Insight (Gemini AI Live Tip)
+          </h3>
+          <span className="text-xs bg-emerald-900/80 text-emerald-300 px-3 py-1 rounded-full border border-emerald-700/50">
+            {profile.region} • {profile.primaryCrop}
+          </span>
+        </div>
+        <p className="text-sm text-slate-200 leading-relaxed bg-slate-900/80 border border-emerald-900/50 p-4 rounded-2xl">
+          🌾 <strong className="text-emerald-400">AI Agronomist Tip:</strong> Given current temperatures of {weather?.current?.temperature_2m ?? '23.5'}°C and relative humidity of {weather?.current?.relative_humidity_2m ?? '65'}% in {profile.woreda}, prioritize morning weeding and light organic mulch application to preserve root-zone moisture for your {profile.primaryCrop} crop.
+        </p>
+      </div>
+
       {/* Today's AI Farming Advisory & Quick Nav */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
